@@ -3,6 +3,10 @@ using System.Text;
 
 namespace MesaPartes
 {
+    /// <summary>
+    /// Punto de entrada principal del sistema Mesa de Partes Digital.
+    /// Gestiona el menú y la interacción con el usuario.
+    /// </summary>
     public static class Program
     {
         private const string RUTA = "expedientes.txt";
@@ -11,111 +15,265 @@ namespace MesaPartes
         {
             Console.OutputEncoding = Encoding.UTF8;
 
-            if (args.Length > 0 && args[0] == "pruebas")
+            // Permite ejecutar las pruebas automatizadas desde argumentos.
+            if (args.Length > 0 &&
+                string.Equals(args[0], "pruebas", StringComparison.OrdinalIgnoreCase))
             {
                 Pruebas.Ejecutar();
                 return;
             }
 
-            int omitidas = Archivos.Cargar(RUTA);
-            if (omitidas > 0) Console.WriteLine("Aviso: se omitieron " + omitidas + " linea(s) danadas del archivo.");
+            InicializarSistema();
+            EjecutarMenu();
+        }
 
+        /// <summary>
+        /// Carga los expedientes almacenados al iniciar el sistema.
+        /// </summary>
+        private static void InicializarSistema()
+        {
+            int omitidas = Archivos.Cargar(RUTA);
+
+            if (omitidas > 0)
+            {
+                Console.WriteLine(
+                    "Aviso: se omitieron " + omitidas +
+                    " línea(s) dañada(s) del archivo."
+                );
+            }
+        }
+
+        /// <summary>
+        /// Ejecuta el menú principal hasta que el usuario decida salir.
+        /// </summary>
+        private static void EjecutarMenu()
+        {
             int opcion;
+
             do
             {
                 MostrarMenu();
-                opcion = LeerEntero("Elija una opcion: ");
+                opcion = LeerEntero("Seleccione una opción: ");
+
                 switch (opcion)
                 {
-                    case 1: PedirRegistro(); break;
-                    case 2: Consultar(true); break;
-                    case 3: Consultar(false); break;
-                    case 4: Listar(); break;
-                    case 5: Ordenar(); break;
-                    case 6: Console.WriteLine("Hasta luego."); break;
-                    default: Console.WriteLine("Opcion no valida."); break;
+                    case 1:
+                        PedirRegistro();
+                        break;
+
+                    case 2:
+                        ConsultarPorCodigo();
+                        break;
+
+                    case 3:
+                        ConsultarPorDni();
+                        break;
+
+                    case 4:
+                        Listar();
+                        break;
+
+                    case 5:
+                        Ordenar();
+                        break;
+
+                    case 6:
+                        Console.WriteLine("\nGracias por utilizar el sistema.");
+                        break;
+
+                    default:
+                        Console.WriteLine("\nOpción inválida. Intente nuevamente.");
+                        break;
                 }
+
             } while (opcion != 6);
         }
 
+        /// <summary>
+        /// Muestra las opciones disponibles del sistema.
+        /// </summary>
         private static void MostrarMenu()
         {
             Console.WriteLine();
-            Console.WriteLine("=== MESA DE PARTES DIGITAL - CONSULTORIO LOS ROSALES ===");
+            Console.WriteLine("============================================");
+            Console.WriteLine("       MESA DE PARTES DIGITAL");
+            Console.WriteLine("        CONSULTORIO LOS ROSALES");
+            Console.WriteLine("============================================");
             Console.WriteLine("1. Registrar expediente");
-            Console.WriteLine("2. Consultar por codigo");
+            Console.WriteLine("2. Consultar por código");
             Console.WriteLine("3. Consultar por DNI");
-            Console.WriteLine("4. Listar todos");
-            Console.WriteLine("5. Ordenar (codigo o nombre)");
+            Console.WriteLine("4. Listar todos los expedientes");
+            Console.WriteLine("5. Ordenar expedientes");
             Console.WriteLine("6. Salir");
+            Console.WriteLine("--------------------------------------------");
         }
 
+        /// <summary>
+        /// Solicita un texto al usuario desde la consola.
+        /// </summary>
         private static string LeerTexto(string mensaje)
         {
             Console.Write(mensaje);
+
             string texto = Console.ReadLine();
-            return texto == null ? "" : texto;
+
+            return texto == null ? string.Empty : texto.Trim();
         }
 
+        /// <summary>
+        /// Solicita un número entero y valida que la entrada sea correcta.
+        /// </summary>
         private static int LeerEntero(string mensaje)
         {
             int valor;
-            if (int.TryParse(LeerTexto(mensaje).Trim(), out valor)) return valor;
-            return -1;
+
+            while (true)
+            {
+                string entrada = LeerTexto(mensaje);
+
+                if (int.TryParse(entrada, out valor))
+                    return valor;
+
+                Console.WriteLine("Error: ingrese un número entero válido.");
+            }
         }
 
+        /// <summary>
+        /// Solicita los datos necesarios para registrar un expediente.
+        /// </summary>
         private static void PedirRegistro()
         {
-            string dni = LeerTexto("DNI (8 digitos): ");
+            Console.WriteLine("\n--- REGISTRO DE EXPEDIENTE ---");
+
+            string dni = LeerTexto("DNI: ");
             string nombre = LeerTexto("Apellidos y nombres: ");
-            string telefono = LeerTexto("Celular (9 digitos): ");
-            Console.WriteLine("Tipo de tramite: 1. Historia clinica nueva  2. Solicitud de certificado  3. Entrega de resultados  4. Referencia");
-            int tipo = LeerEntero("Opcion: ");
+            string telefono = LeerTexto("Celular: ");
+
+            MostrarTiposTramite();
+
+            int tipo = LeerEntero("Seleccione el tipo de trámite: ");
             string fecha = DateTime.Now.ToString("dd/MM/yyyy");
 
-            var resultado = Expedientes.Registrar(dni, nombre, telefono, tipo, fecha);
+            var resultado = Expedientes.Registrar(
+                dni,
+                nombre,
+                telefono,
+                tipo,
+                fecha
+            );
+
             if (resultado.Exito)
             {
                 Archivos.Guardar(RUTA);
-                Console.WriteLine("Expediente registrado. Codigo asignado: " + resultado.Mensaje);
+
+                Console.WriteLine("\nRegistro realizado correctamente.");
+                Console.WriteLine("Código asignado: " + resultado.Mensaje);
             }
             else
             {
-                Console.WriteLine("ERROR: " + resultado.Mensaje);
+                Console.WriteLine("\nError al registrar: " + resultado.Mensaje);
             }
         }
 
-        private static void Consultar(bool porCodigo)
+        /// <summary>
+        /// Muestra los tipos de trámite disponibles.
+        /// </summary>
+        private static void MostrarTiposTramite()
         {
-            int posicion;
-            if (porCodigo) posicion = Expedientes.ConsultarPorCodigo(LeerTexto("Codigo (EXP-AAAA-####): "));
-            else posicion = Expedientes.ConsultarPorDni(LeerTexto("DNI: "));
-
-            if (posicion == -1) Console.WriteLine("No se encontro el expediente.");
-            else Console.WriteLine(Expedientes.Formatear(posicion));
+            Console.WriteLine("\nTipos de trámite disponibles:");
+            Console.WriteLine("1. Historia clínica nueva");
+            Console.WriteLine("2. Solicitud de certificado");
+            Console.WriteLine("3. Entrega de resultados");
+            Console.WriteLine("4. Referencia");
         }
 
+        /// <summary>
+        /// Permite buscar un expediente utilizando su código.
+        /// </summary>
+        private static void ConsultarPorCodigo()
+        {
+            Console.WriteLine("\n--- CONSULTA POR CÓDIGO ---");
+
+            string codigo = LeerTexto("Ingrese el código del expediente: ");
+
+            int posicion = Expedientes.ConsultarPorCodigo(codigo);
+
+            MostrarResultadoConsulta(posicion);
+        }
+
+        /// <summary>
+        /// Permite buscar un expediente utilizando el DNI.
+        /// </summary>
+        private static void ConsultarPorDni()
+        {
+            Console.WriteLine("\n--- CONSULTA POR DNI ---");
+
+            string dni = LeerTexto("Ingrese el DNI: ");
+
+            int posicion = Expedientes.ConsultarPorDni(dni);
+
+            MostrarResultadoConsulta(posicion);
+        }
+
+        /// <summary>
+        /// Muestra el resultado de una consulta.
+        /// </summary>
+        private static void MostrarResultadoConsulta(int posicion)
+        {
+            if (posicion == -1)
+            {
+                Console.WriteLine("\nNo se encontró el expediente solicitado.");
+                return;
+            }
+
+            Console.WriteLine("\n--- DATOS DEL EXPEDIENTE ---");
+            Console.WriteLine(Expedientes.Formatear(posicion));
+        }
+
+        /// <summary>
+        /// Muestra todos los expedientes registrados.
+        /// </summary>
         private static void Listar()
         {
+            Console.WriteLine("\n--- LISTADO DE EXPEDIENTES ---");
+
             if (Almacen.Total == 0)
             {
                 Console.WriteLine("No hay expedientes registrados.");
                 return;
             }
-            for (int i = 0; i < Almacen.Total; i++) Console.WriteLine(Expedientes.Formatear(i));
+
+            for (int i = 0; i < Almacen.Total; i++)
+            {
+                Console.WriteLine(Expedientes.Formatear(i));
+                Console.WriteLine("----------------------------------------------");
+            }
+
+            Console.WriteLine("Total de expedientes: " + Almacen.Total);
         }
 
+        /// <summary>
+        /// Ordena los expedientes según el código o el nombre.
+        /// </summary>
         private static void Ordenar()
         {
-            int criterio = LeerEntero("Ordenar por 1. Codigo  2. Nombre: ");
+            Console.WriteLine("\n--- ORDENAMIENTO DE EXPEDIENTES ---");
+            Console.WriteLine("1. Ordenar por código");
+            Console.WriteLine("2. Ordenar por nombre");
+
+            int criterio = LeerEntero("Seleccione el criterio: ");
+
             if (criterio != 1 && criterio != 2)
             {
-                Console.WriteLine("Criterio no valido.");
+                Console.WriteLine("\nCriterio no válido.");
                 return;
             }
+
             Expedientes.Ordenar(criterio);
             Archivos.Guardar(RUTA);
-            Console.WriteLine("Expedientes ordenados.");
+
+            Console.WriteLine("\nOrdenamiento realizado correctamente.");
+
             Listar();
         }
     }
