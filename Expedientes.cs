@@ -125,5 +125,29 @@ namespace MesaPartes
             if (criterio == 1) BusquedaOrden.OrdenarPor(Almacen.Codigos, true);
             else BusquedaOrden.OrdenarPor(Almacen.Nombres, false);
         }
+
+        public static readonly string[] NombresEstado = { "Recibido", "En atencion", "Atendido" };
+
+        /// <summary>Cambia el estado de un expediente (opciones 1 a 3).</summary>
+        public static (bool Exito, string Mensaje) CambiarEstado(string codigo, int nuevoEstado)
+        {
+            int posicion = ConsultarPorCodigo(codigo);
+            if (posicion == -1) return (false, "No se encontro el expediente.");
+            if (nuevoEstado < 1 || nuevoEstado > NombresEstado.Length) return (false, "Estado invalido: elija del 1 al 3.");
+            Almacen.Estados[posicion] = NombresEstado[nuevoEstado - 1];
+            return (true, "Estado actualizado a: " + NombresEstado[nuevoEstado - 1]);
+        }
+
+        /// <summary>Posición del primer expediente cuyo nombre contiene el texto, o -1.</summary>
+        public static int ConsultarPorNombre(string texto)
+        {
+            texto = texto.Trim();
+            if (texto.Length == 0) return -1;
+            for (int i = 0; i < Almacen.Total; i++)
+            {
+                if (Almacen.Nombres[i].IndexOf(texto, StringComparison.OrdinalIgnoreCase) >= 0) return i;
+            }
+            return -1;
+        }
     }
 }
