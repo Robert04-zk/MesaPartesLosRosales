@@ -27,7 +27,6 @@ namespace MesaPartes
                 opcion = LeerEntero("Elija una opcion: ");
                 switch (opcion)
                 {
-
                     case 1: PedirRegistro(); break;
                     case 2: Consultar(true); break;
                     case 3: Consultar(false); break;
@@ -35,7 +34,6 @@ namespace MesaPartes
                     case 5: Ordenar(); break;
                     case 6: Console.WriteLine("Hasta luego."); break;
                     default: Console.WriteLine("Opcion no valida."); break;
-
                 }
             } while (opcion != 6);
         }
