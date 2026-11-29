@@ -82,7 +82,7 @@ namespace MesaPartes
                         break;
 
                     default:
-                        Console.WriteLine("\nOpción no válida. Intente nuevamente.");
+                        Console.WriteLine("\nOpción inválida. Intente nuevamente.");
                         break;
                 }
 
@@ -95,17 +95,17 @@ namespace MesaPartes
         private static void MostrarMenu()
         {
             Console.WriteLine();
-            Console.WriteLine("==============================================");
+            Console.WriteLine("============================================");
             Console.WriteLine("       MESA DE PARTES DIGITAL");
             Console.WriteLine("        CONSULTORIO LOS ROSALES");
-            Console.WriteLine("==============================================");
+            Console.WriteLine("============================================");
             Console.WriteLine("1. Registrar expediente");
             Console.WriteLine("2. Consultar por código");
             Console.WriteLine("3. Consultar por DNI");
             Console.WriteLine("4. Listar todos los expedientes");
             Console.WriteLine("5. Ordenar expedientes");
             Console.WriteLine("6. Salir");
-            Console.WriteLine("----------------------------------------------");
+            Console.WriteLine("--------------------------------------------");
         }
 
         /// <summary>
