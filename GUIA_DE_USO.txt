@@ -1,0 +1,8 @@
+﻿Guía de uso
+
+1. Ejecutar el programa (Ctrl+F5 en Visual Studio).
+2. Opción 1: registrar un expediente (DNI de 8 dígitos, nombre, celular de 9 dígitos que empieza en 9, trámite del 1 al 4).
+3. Opción 2 y 3: consultar por código o por DNI.
+4. Opción 4: listar todos.
+5. Opción 5: ordenar por código o por nombre.
+6. Opción 6: salir. Los datos quedan guardados en expedientes.txt.
